@@ -23,7 +23,7 @@ export function titleCaseJob(value: unknown) {
   return text.replace(/(^|[\s(/\-–—])([a-záéíóúüñ])/giu, (_m, sep, letter) => `${sep}${letter.toLocaleUpperCase("es")}`)
 }
 
-// NAEM: clasificación de puestos en los 8 perfiles + "Otros".
+// Clasificación de puestos en los 8 perfiles + "Otros".
 const PERFIL_REGLAS: [TipoPerfil, RegExp[]][] = [
   ["Limpieza", [/\blimpi(?:ador|adora|adores|adoras|eza|ezas)\b/, /\bcamarer[oa]s? de pisos\b/, /\bhousekeeping\b/, /\bcristaler[oa]s?\b/, /\bgobernant[ae]s?\b/, /\bcleaners?\b/, /\bcleaning\b/]],
   ["Cocineros", [/\bcocin(?:er[oa]s?|a)\b/, /\bayudante de cocina\b/, /\bchefs?\b/, /\bpinches?\b/, /\bpizzer[oa]s?\b/, /\bparriller[oa]s?\b/, /\bfr[ie]+gaplatos\b/, /\bsushiman\b/, /\bcooks?\b/, /\bkitchen\b/, /\bjefe de partida\b/, /\bpanader[oa]s?\b/, /\bpasteler[oa]s?\b/, /\bobrador\b/]],
@@ -123,17 +123,20 @@ function puestoEnFrase(puesto: string) {
 }
 
 // Mensaje por defecto de WhatsApp, en el mismo tono que el email.
-export function mensajeWhatsapp(empresa: string, puesto?: string) {
+export function mensajeWhatsapp(empresa: string, puesto?: string, remitente?: string) {
+  const org = clean(remitente)
   const p = puestoEnFrase(puesto || "")
   const vacante = p
     ? `Hemos visto que están buscando personal para el puesto de ${p}. Disponemos de personal cualificado y con disponibilidad inmediata para cubrir este puesto, y podemos presentarles candidatos que se ajusten al perfil que necesitan.`
     : "Disponemos de personal cualificado y con disponibilidad inmediata para cubrir su vacante, y podemos presentarles candidatos que se ajusten al perfil que necesitan."
   return [
     `Buenos días, equipo de ${clean(empresa) || "su empresa"}.`,
-    "Nos ponemos en contacto con ustedes desde NAEM, empresa dedicada a la selección y cesión de personal.",
+    org
+      ? `Nos ponemos en contacto con ustedes desde ${org}, empresa dedicada a la selección y cesión de personal.`
+      : "Nos ponemos en contacto con ustedes desde nuestra empresa, dedicada a la selección y cesión de personal.",
     vacante,
     "Si les interesa, pueden respondernos por aquí y les enviaremos los perfiles disponibles.",
-    "Un cordial saludo,\nDepartamento Comercial | NAEM",
+    org ? `Un cordial saludo,\nDepartamento Comercial | ${org}` : "Un cordial saludo,\nDepartamento Comercial",
   ].join("\n\n")
 }
 

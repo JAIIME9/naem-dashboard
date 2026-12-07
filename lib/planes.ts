@@ -34,7 +34,7 @@ export const PLANES: Plan[] = [
     nombre: "Gratis",
     precioMes: 0,
     precioAnual: 0,
-    descripcion: "Para probar NAEM en tu zona.",
+    descripcion: "Para probar el buscador en tu zona.",
     empresasMes: 20,
     emailsMes: 50,
     provincias: "1 provincia",

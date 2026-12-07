@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
+import { useSesion } from "@/lib/use-sesion"
 
 const FUENTES = [
   { nombre: "Fuentes públicas", estado: "Operativo" as const },
@@ -39,6 +40,7 @@ const DEFAULT_EMAIL_SETTINGS: EmailSettings = {
 }
 
 export function AjustesPanel() {
+  const sesion = useSesion()
   const [toast, setToast] = useState<string | null>(null)
   const [emailSettings, setEmailSettings] = useState<EmailSettings>(DEFAULT_EMAIL_SETTINGS)
   const [emailStatus, setEmailStatus] = useState<"loading" | "ok" | "error">("loading")
@@ -113,7 +115,7 @@ export function AjustesPanel() {
       <div className="flex flex-col gap-4">
         <SectionHeader icon={Building2} titulo="General" />
         <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
-          <Field label="Nombre de la organización" value="NAEM" />
+          <Field label="Nombre de la organización" value={sesion?.nombre || ""} />
           <Field label="Nombre del sistema" value="Inteligencia comercial" />
         </div>
       </div>
@@ -135,7 +137,7 @@ export function AjustesPanel() {
             <div>
               <p className="text-sm font-medium text-foreground">Envíos comerciales automáticos</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Desde naemadminapp@gmail.com, personalizados para cada empresa y puesto detectado.
+                Desde el buzón de envío configurado, personalizados para cada empresa y puesto detectado.
               </p>
             </div>
             <span

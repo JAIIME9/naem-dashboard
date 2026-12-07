@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button"
 import { tiempoRelativo, fechaCorta } from "@/lib/format"
 import { MUNICIPIOS_POR_PROVINCIA, PROVINCIAS_NAEM } from "@/lib/municipios"
 import { formatoTelefono, mensajeWhatsapp, urlWhatsapp } from "@/lib/presentation"
+import { useSesion } from "@/lib/use-sesion"
 import type { Empresa, EstadoComercial, Oportunidad, TipoPerfil } from "@/lib/types"
 
 const ESTADOS: EstadoComercial[] = [
@@ -109,6 +110,7 @@ export function EmpresasGrid({
   const searchParams = useSearchParams()
   const initialEmpresa = searchParams.get("empresa") ?? ""
   const initialEstado = searchParams.get("estado") ?? ""
+  const sesion = useSesion()
   const [query, setQuery] = useState("")
   const [estado, setEstado] = useState(initialEstado)
   const [provincia, setProvincia] = useState("")
@@ -307,7 +309,7 @@ export function EmpresasGrid({
 
   const abrirWhatsapp = (empresa: Empresa) => {
     if (!empresa.telefono) return
-    const url = urlWhatsapp(empresa.telefono, mensajeWhatsapp(empresa.nombre, getPuesto(empresa)))
+    const url = urlWhatsapp(empresa.telefono, mensajeWhatsapp(empresa.nombre, getPuesto(empresa), sesion?.nombre))
     window.open(url, "_blank", "noopener,noreferrer")
   }
 

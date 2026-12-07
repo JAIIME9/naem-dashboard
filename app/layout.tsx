@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'NAEM · EMPLEO ETT SL',
+  title: 'Inteligencia comercial',
   description:
-    'Panel privado de inteligencia comercial de NAEM: oportunidades de empleo, empresas y actividad territorial.',
+    'Panel privado de inteligencia comercial: oportunidades de empleo, empresas y actividad territorial.',
   generator: 'v0.app',
 }
 

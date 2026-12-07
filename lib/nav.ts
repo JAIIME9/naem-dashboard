@@ -6,6 +6,7 @@ import {
   Settings,
   Sparkles,
   Target,
+  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -74,10 +75,21 @@ export const navInferior: NavItem[] = [
   },
 ]
 
+// Solo lo ve el administrador.
+export const navAdmin: NavItem[] = [
+  {
+    href: "/usuarios",
+    label: "Usuarios",
+    icon: UserCog,
+    titulo: "Usuarios",
+    subtitulo: "Da de alta usuarios y sube el logo que verá cada uno al entrar.",
+  },
+]
+
 export const marcaIcon = Sparkles
 
 export function findNavItem(pathname: string): NavItem | undefined {
-  const all = [...navPrincipal, ...navInferior]
+  const all = [...navPrincipal, ...navInferior, ...navAdmin]
   if (pathname === "/") return all[0]
   return all.find((i) => i.href !== "/" && pathname.startsWith(i.href))
 }

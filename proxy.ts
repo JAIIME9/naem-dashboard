@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 
-import { createAdminSessionToken, safeEqual } from "@/lib/auth"
+import { SESSION_COOKIE, sessionSecret, verifySessionToken } from "@/lib/auth"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -16,20 +16,30 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const secret = process.env.NAEM_ADMIN_PASSWORD || ""
+  const secret = sessionSecret()
   if (!secret) {
     const login = new URL("/login", request.url)
     login.searchParams.set("config", "1")
     return NextResponse.redirect(login)
   }
 
-  const expected = await createAdminSessionToken(secret)
-  const current = request.cookies.get("naem_admin_session")?.value || ""
+  const sesion = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value || "", secret)
 
-  if (!safeEqual(current, expected)) {
+  if (!sesion) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ ok: false, error: "Sesión caducada" }, { status: 401 })
+    }
     const login = new URL("/login", request.url)
     if (pathname !== "/") login.searchParams.set("next", `${pathname}${request.nextUrl.search}`)
     return NextResponse.redirect(login)
+  }
+
+  // La gestión de usuarios es solo para el administrador.
+  if ((pathname === "/usuarios" || pathname.startsWith("/usuarios/") || pathname.startsWith("/api/usuarios")) && sesion.r !== "admin") {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ ok: false, error: "Solo para el administrador" }, { status: 403 })
+    }
+    return NextResponse.redirect(new URL("/", request.url))
   }
 
   return NextResponse.next()

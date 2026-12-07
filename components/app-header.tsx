@@ -15,9 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { notificaciones } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
+import { cerrarSesion, iniciales, useSesion } from "@/lib/use-sesion"
 
 export function AppHeader() {
   const router = useRouter()
+  const sesion = useSesion()
+  const nombre = sesion?.nombre || ""
   const [localNotif, setLocalNotif] = useState(notificaciones)
 
   const unreadCount = localNotif.filter((n) => !n.leida).length
@@ -94,22 +97,25 @@ export function AppHeader() {
         >
           <Avatar className="size-8">
             <AvatarFallback className="bg-brand-muted text-[11px] font-semibold text-brand">
-              NA
+              {iniciales(nombre)}
             </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <DropdownMenuLabel className="flex flex-col">
-            <span className="text-sm font-medium">NAEM</span>
-            <span className="text-xs font-normal text-muted-foreground">
-              equipo@naem.es
+            <span className="truncate text-sm font-medium">{nombre}</span>
+            <span className="truncate text-xs font-normal text-muted-foreground">
+              {sesion ? `Usuario: ${sesion.usuario}` : ""}
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => router.push("/planes")}>Planes y suscripción</DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push("/ajustes")}>Ajustes</DropdownMenuItem>
+          {sesion?.rol === "admin" && (
+            <DropdownMenuItem onClick={() => router.push("/usuarios")}>Usuarios</DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Cerrar sesión</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => cerrarSesion()}>Cerrar sesión</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
